@@ -15,11 +15,23 @@ Unzip the folder anywhere and double-click **`start.bat`**. It does everything:
 1. **Node.js:** uses Node.js 22.13+ if it's installed. Otherwise it downloads a private copy into `.runtime\` (about 30 MB, one time, no admin rights needed).
 2. **Packages:** installs them on the first run, or after an update.
 3. **Old data:** if you copied the old system's CSV files into `legacy-data\`, it imports them once.
-4. **Start:** starts the server and opens the browser. It also prints the **Network** address that other computers in the lab can use.
+4. **Start:** starts the server (on port 80 if possible) and opens the browser. It also prints the address other computers on the college network should open.
 
 Keep the window open while the system is in use, and close it to stop. On macOS or Linux, run `./start.sh`, which does the same.
 
 The first run needs internet (to download Node.js and packages). After that it starts offline in a few seconds. If Windows Firewall asks, click **Allow access** so students on other computers can connect.
+
+### Running it on the college network (free, no internet needed)
+
+One computer (any Windows PC in the lab or office) runs `start.bat`. Every other computer or phone on the **same network** (LAN or college Wi-Fi) opens the address it shows. Nothing is hosted online and there is nothing to pay for.
+
+- **Easy address:** the server uses **port 80** when it can, so students type just the IP, e.g. `http://192.168.1.20/`, as in the old system. If port 80 is taken, it uses 3000 (`http://192.168.1.20:3000/`).
+- **Share with students:** the admin dashboard's **Share with students** button shows the address and a **QR code** to project in the lab or print as a poster.
+- **Firewall:** the first time, Windows Firewall asks whether to allow Node.js. Tick **Private networks** and click **Allow access**. If students can't connect, check that the PC's network is set to "Private" and allow Node.js under *Windows Security → Firewall → Allow an app*.
+- **Stable address:** give the server PC a **fixed IP**, either in the router/DHCP settings or Windows network settings, so the address stays the same every day. The computer-name address (e.g. `http://lab-pc-01/`) also usually works.
+- **Works offline:** fonts and all other files are bundled, so the network doesn't need internet access. Only the very first `start.bat` run needs internet, to download Node.js and packages.
+- **Automatic backups:** a copy of the database is saved to `data\backups\` once a day, and the last 14 days are kept. Settings → *Download full backup* makes one on demand. To move to another PC, copy the whole folder, including `data\`.
+- **Start with Windows (optional):** run `autostart-on.bat` once and the system starts by itself when someone signs in to the PC. `autostart-off.bat` undoes it.
 
 ### Manual
 

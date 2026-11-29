@@ -9,11 +9,13 @@ rem  1. Uses Node.js 22.13+ if installed, otherwise downloads a private
 rem     copy into the .runtime folder (no admin rights needed)
 rem  2. Installs the app's packages (first run, or after an update)
 rem  3. Imports the old system's CSV files if you put them in legacy-data\
-rem  4. Starts the server and opens the browser
+rem  4. Starts the server (port 80 if possible) and opens the browser
 rem ======================================================================
 
 set "NODE_VERSION=v22.21.1"
-if "%PORT%"=="" set "PORT=3000"
+rem The server uses port 80 if it can (students then type just the IP address), otherwise 3000.
+rem To force a port, remove "rem" on the next line:
+rem set "PORT=3000"
 rem To start with an empty institution instead of the demo data, remove "rem" on the next line:
 rem set "SEED_DEMO=0"
 set "RUNTIME=%~dp0.runtime"
@@ -103,17 +105,14 @@ if exist "legacy-data\*.csv" (
 )
 
 rem ---------- 4. Start ---------------------------------------------------
-echo  [4/4] Starting the server on port %PORT% ...
+echo  [4/4] Starting the server...
 echo.
-echo        Student portal : http://localhost:%PORT%/
-echo        Faculty portal : http://localhost:%PORT%/faculty
-echo        Admin portal   : http://localhost:%PORT%/admin   ^(admin / admin123^)
-echo.
-echo        Other computers on the same network can use the "Network" address
-echo        printed below. If Windows Firewall asks, click "Allow access".
+echo        If Windows Firewall asks, tick "Private networks" and click "Allow access"
+echo        so students on other computers can connect.
 echo        Keep this window open. Close it (or press Ctrl+C) to stop the system.
-echo.
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 3; Start-Process 'http://localhost:%PORT%/'"
+set "AFS_URL_FILE=%~dp0data\.url"
+if exist "%AFS_URL_FILE%" del "%AFS_URL_FILE%"
+start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 60;$i++){ if(Test-Path $env:AFS_URL_FILE){ Start-Process (Get-Content $env:AFS_URL_FILE -Raw).Trim(); break }; Start-Sleep -Milliseconds 500 }"
 node --disable-warning=ExperimentalWarning server\index.js
 echo.
 echo  The server has stopped.

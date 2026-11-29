@@ -5,8 +5,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 NODE_VERSION=v22.21.1
-PORT="${PORT:-3000}"
-export PORT
 
 node_ok() { command -v node >/dev/null 2>&1 && node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)"; }
 
@@ -39,6 +37,8 @@ else
   echo "[3/4] No new legacy data to import"
 fi
 
-echo "[4/4] Starting on http://localhost:$PORT  (Ctrl+C to stop)"
-( sleep 3; (command -v open >/dev/null && open "http://localhost:$PORT/") || (command -v xdg-open >/dev/null && xdg-open "http://localhost:$PORT/") || true ) >/dev/null 2>&1 &
+echo "[4/4] Starting the server (port 80 if allowed, otherwise 3000)..."
+export AFS_URL_FILE="$PWD/data/.url"
+rm -f "$AFS_URL_FILE"
+( for i in $(seq 1 60); do if [ -f "$AFS_URL_FILE" ]; then u=$(cat "$AFS_URL_FILE"); (command -v open >/dev/null && open "$u") || (command -v xdg-open >/dev/null && xdg-open "$u") || true; break; fi; sleep 0.5; done ) >/dev/null 2>&1 &
 exec node --disable-warning=ExperimentalWarning server/index.js

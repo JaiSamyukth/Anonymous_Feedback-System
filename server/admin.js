@@ -534,6 +534,19 @@ module.exports = function adminRouter(ctx) {
     res.json(out);
   });
 
+  // Addresses (and QR codes) students on the college network can open.
+  r.get('/share', (req, res) => {
+    const qrcode = require('qrcode-generator');
+    const { urlsFor } = require('./network');
+    const port = req.socket.localPort;
+    const qr = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
+    const urls = urlsFor(port);
+    const host = req.get('host');
+    // When opened through a public URL (e.g. hosted), offer that address too.
+    if (host && !/^(localhost|127\.)/.test(host) && !urls.some((u) => u.url.includes(host))) urls.unshift({ label: 'This address', url: `${req.protocol}://${host}/` });
+    res.json({ port, urls: urls.map((u) => ({ ...u, qr: qr(u.url) })) });
+  });
+
   r.get('/matrix', (req, res) => res.json(reports.matrix(db, filtersOf(req), str(req.query.group) || 'class')));
   r.get('/report/faculty/:id', (req, res) => {
     const f = filtersOf(req);

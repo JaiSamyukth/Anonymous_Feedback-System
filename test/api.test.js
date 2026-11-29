@@ -381,3 +381,13 @@ test('legacy CSV import brings old data across without register numbers on ratin
   const again = importLegacy(db, dir, () => {});
   assert.equal(again.students + again.faculty + again.subjects + again.mappings, 0, 'idempotent');
 });
+
+test('share endpoint returns LAN addresses with QR codes', async () => {
+  const cookie = await login('admin', 'admin123');
+  const r = await call('/api/admin/share', { cookie });
+  assert.equal(r.status, 200);
+  for (const u of r.data.urls) {
+    assert.match(u.url, /^http:\/\//);
+    assert.match(u.qr, /^<svg/);
+  }
+});

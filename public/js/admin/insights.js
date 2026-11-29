@@ -34,6 +34,7 @@ export async function dashboard(el) {
   const KEYS = ['cycle', 'department', 'year', 'semester', 'section'];
   const body = h('div.stack', { style: { '--gap': '20px' } });
   el.append(defaultPasswordBanner() || '', filterBar(KEYS, load, { extra: [exportButton(KEYS), printButton()] }), body);
+  setTop('Dashboard', { crumb: state.me.institution, actions: [h('button.btn.btn-soft.btn-sm', { onclick: shareModal }, icon('link'), 'Share with students')] });
 
   async function load() {
     loading(body, 360);
@@ -318,3 +319,31 @@ export async function completion(el) {
   await load();
 }
 
+
+/* ================================================== share with students */
+export async function shareModal() {
+  const d = await api('/api/admin/share');
+  let i = 0;
+  const box = h('div.share');
+  const paint = () => {
+    const u = d.urls[i];
+    clear(box, u
+      ? [
+        h('div.share-qr', { html: u.qr, role: 'img', 'aria-label': `QR code for ${u.url}` }),
+        h('div.share-url', u.url),
+        h('p.muted', 'Students scan the code or type this address on any computer or phone connected to the college network.'),
+        d.urls.length > 1 ? h('div.segmented', { style: { marginTop: '8px' } }, d.urls.map((x, k) => h('button', { 'aria-pressed': String(k === i), onclick: () => { i = k; paint(); } }, x.label))) : null,
+      ]
+      : h('div.callout.warn', icon('alert'), h('span', 'This computer is not connected to a network, so only it can open the portal. Connect it to the college LAN or Wi-Fi and reopen this window.')));
+  };
+  paint();
+  modal({
+    title: 'Share with students',
+    subtitle: 'Project this in the lab or print it on the notice board.',
+    body: h('div.stack', { style: { '--gap': '14px' } }, box,
+      h('div.callout', icon('info'), h('span', 'Use a fixed (static) IP address for this computer, or the computer-name address, so the link stays the same every day. If other computers cannot connect, allow “Node.js” in Windows Firewall on this computer.'))),
+    actions: [(close) => h('button.btn', { onclick: close }, 'Close'), () => h('button.btn.btn-primary', { onclick: () => document.body.classList.add('printing-share') || window.print() }, icon('printer'), 'Print poster')],
+    onClose: () => document.body.classList.remove('printing-share'),
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('printing-share'), { once: true });
+}
